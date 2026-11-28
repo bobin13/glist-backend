@@ -24,6 +24,7 @@ router.delete('/:listId/members/:userId', viewer, lists.removeMember);
 router.get('/:listId/items', viewer, items.getItems);
 router.get('/:listId/events', viewer, items.streamEvents);
 router.post('/:listId/items', editor, items.createItem);
+router.patch('/:listId/items/:itemId', editor, items.updateItem);
 router.delete('/:listId/items/:itemId', editor, items.removeItem);
 
 module.exports = router;

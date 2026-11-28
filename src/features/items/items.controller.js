@@ -1,6 +1,7 @@
 const itemsRepository = require('./items.repository');
 const events = require('./items.events');
 const validate = require('../../lib/validate');
+const { isCategory } = require('../../lib/categories');
 
 function requestId(req) {
   return req.get('X-Client-Request-Id') || null;
@@ -45,6 +46,26 @@ async function createItem(req, res) {
   return res.status(201).json({ item });
 }
 
+async function updateItem(req, res) {
+  const { listId, itemId } = req.params;
+  const { category } = req.body || {};
+
+  if (!isCategory(category)) {
+    return res.status(400).json({ error: 'Unknown section' });
+  }
+
+  const item = validate.isUuid(itemId)
+    ? await itemsRepository.updateCategory(listId, itemId, category)
+    : null;
+
+  if (!item) {
+    return res.status(404).json({ error: 'Item not found' });
+  }
+
+  events.publish(listId, { type: 'updated', item, requestId: requestId(req) });
+  return res.json({ item });
+}
+
 async function removeItem(req, res) {
   const { listId, itemId } = req.params;
   const item = validate.isUuid(itemId)
@@ -59,4 +80,4 @@ async function removeItem(req, res) {
   return res.json({ item });
 }
 
-module.exports = { getItems, streamEvents, createItem, removeItem };
+module.exports = { getItems, streamEvents, createItem, updateItem, removeItem };
