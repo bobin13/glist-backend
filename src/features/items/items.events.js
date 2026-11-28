@@ -19,7 +19,7 @@ function addClient(listId, userId, response) {
   });
 }
 
-// change: { type: 'created' | 'removed' | 'list-updated' | 'list-deleted' | 'members-changed', ... }
+// change: { type: 'created' | 'updated' | 'removed' | 'list-updated' | 'list-deleted' | 'members-changed', ... }
 function publish(listId, change) {
   const clients = channels.get(listId);
   if (!clients) return;
