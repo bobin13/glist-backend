@@ -1,6 +1,7 @@
 const authService = require('./auth.service');
 const usersRepository = require('../users/users.repository');
 const validate = require('../../lib/validate');
+const usage = require('../../lib/usage');
 
 // Basic brute-force protection: at most 10 failed logins per email + IP per 15 minutes.
 // In-memory, so it resets on restart and isn't shared between serverless instances.
@@ -51,6 +52,7 @@ async function register(req, res) {
   });
 
   await signIn(req, user);
+  await usage.record('registered', { userId: user.id });
   return res.status(201).json({ user: usersRepository.toPublicUser(user) });
 }
 
@@ -73,6 +75,7 @@ async function login(req, res) {
 
   failedLogins.delete(key);
   await signIn(req, user);
+  await usage.record('signed_in', { userId: user.id });
   return res.json({ user: usersRepository.toPublicUser(user) });
 }
 
