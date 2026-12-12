@@ -2,6 +2,7 @@ const itemsRepository = require('./items.repository');
 const events = require('./items.events');
 const validate = require('../../lib/validate');
 const { isCategory } = require('../../lib/categories');
+const usage = require('../../lib/usage');
 
 function requestId(req) {
   return req.get('X-Client-Request-Id') || null;
@@ -43,6 +44,7 @@ async function createItem(req, res) {
     createdBy: req.user.id
   });
   events.publish(req.params.listId, { type: 'created', item, requestId: requestId(req) });
+  await usage.record('item_added', { userId: req.user.id, listId: req.params.listId, detail: item.category });
   return res.status(201).json({ item });
 }
 
@@ -77,6 +79,7 @@ async function removeItem(req, res) {
   }
 
   events.publish(listId, { type: 'removed', item, requestId: requestId(req) });
+  await usage.record('item_crossed_off', { userId: req.user.id, listId, detail: item.category });
   return res.json({ item });
 }
 

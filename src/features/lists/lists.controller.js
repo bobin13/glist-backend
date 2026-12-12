@@ -2,6 +2,7 @@ const listsRepository = require('./lists.repository');
 const usersRepository = require('../users/users.repository');
 const events = require('../items/items.events');
 const validate = require('../../lib/validate');
+const usage = require('../../lib/usage');
 
 const MEMBER_ROLES = ['editor', 'viewer'];
 
@@ -21,6 +22,7 @@ async function getMyLists(req, res) {
 async function createList(req, res) {
   const name = validate.name(req.body?.name, 'List name');
   const list = await listsRepository.create(name, req.user.id);
+  await usage.record('list_created', { userId: req.user.id, listId: list.id });
   return res.status(201).json({
     list: { ...list, role: 'owner', owner_name: req.user.display_name, member_count: 1 }
   });
